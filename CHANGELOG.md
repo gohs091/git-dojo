@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `npx git-dojo`: run Git Dojo without cloning. Options: `--port`, `--host`, `--no-open`, `--help`, `--version`.
+  It checks that Git is installed and suggests another port if the default one is taken.
+- Docker image with Git included: `docker run --rm -p 127.0.0.1:4174:4174 ghcr.io/gohs091/git-dojo` (amd64 and arm64).
+- Release workflow: pushing a version tag publishes the Docker image to GHCR and the npm package with provenance.
+- CI installs the packed npm package (Node 22, Linux and Windows) and runs the Docker image, then smoke-tests both.
+
+### Changed
+
+- The server is compiled to JavaScript in `lib/` for distribution. The UI is prebuilt, so the published package
+  has no runtime dependencies.
+- `HOST` environment variable (or `--host`) sets the listen address. The default is still `127.0.0.1`.
+
 ## [0.2.0] - 2026-12-14
 
 Git Dojo now speaks English as well as Korean.

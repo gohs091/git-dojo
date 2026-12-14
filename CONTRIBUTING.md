@@ -152,6 +152,19 @@ Translation tips:
 Keep pull requests small and focused. Describe what changed and why. If you're proposing a large change, open an
 issue first so we can agree on the approach.
 
+## Releasing (maintainers)
+
+1. Move the `Unreleased` entries in `CHANGELOG.md` under a new version heading.
+2. `npm version <x.y.z> --no-git-tag-version`, commit, then tag and push:
+   `git tag -a vX.Y.Z -m "Git Dojo vX.Y.Z" && git push origin master vX.Y.Z`.
+3. The **Release** workflow checks that the tag matches `package.json`, then publishes
+   `ghcr.io/gohs091/git-dojo` (amd64 + arm64) and the `git-dojo` npm package with provenance.
+   npm publishing uses [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no token is stored in the repository.
+4. Create the GitHub release from the changelog entry.
+
+Before tagging, you can check the package locally: `npm pack`, install the tarball in an empty folder,
+run `npx git-dojo --no-open`, and run `npm run smoke` against it.
+
 ## Reporting security issues
 
 The server executes user input with real Git and must only run on `127.0.0.1`. If you find a way to reach it from

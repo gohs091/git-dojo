@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ matrix.os }}
+    name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -35,5 +35,60 @@ jobs:
         run: npm run typecheck
       - name: Scenario tests (real git)
         run: npm test
-      - name: Build UI
+      - name: Build UI and server
         run: npm run build
+
+  # Installs the packed npm tarball the way `npx git-dojo` would, on the oldest supported Node.
+  package:
+    name: package (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - name: Pack
+        run: npm pack && mv git-dojo-*.tgz "$RUNNER_TEMP/git-dojo.tgz"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install the tarball in an empty project
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir try && cd try
+          npm init -y > /dev/null
+          npm install "$RUNNER_TEMP/git-dojo.tgz"
+          npx git-dojo --version
+
+      - name: Start and smoke test
+        run: |
+          (cd "$RUNNER_TEMP/try" && npx git-dojo --no-open > "$RUNNER_TEMP/server.log" 2>&1 &)
+          node scripts/smoke.js || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build -t git-dojo:ci .
+
+      - name: Run and smoke test
+        run: |
+          docker run -d --name dojo -p 127.0.0.1:4174:4174 git-dojo:ci
+          node scripts/smoke.js || { docker logs dojo; exit 1; }
+          docker logs dojo

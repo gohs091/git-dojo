@@ -16,7 +16,7 @@ Make the project easy to trust, find and contribute to.
 - [x] Issue templates (bug, scenario idea, feature), PR template, `SECURITY.md`
 - [ ] `CODE_OF_CONDUCT.md`
 - [x] Tag `v0.1.0` and start a `CHANGELOG.md`
-- [ ] Automate releases
+- [x] Automate releases (Docker image and npm package on tag push)
 
 ## Phase 1: Reach learners worldwide
 
@@ -24,11 +24,11 @@ Make the project easy to trust, find and contribute to.
       **English** and **Korean**, picks the default from the browser language, and has a switcher in the UI.
 - [x] Translate each existing scenario to English
 - [ ] 🟢 More languages (Japanese, Chinese, Spanish, ...). See [Translating](CONTRIBUTING.md#translating)
-- [ ] **One-command install:** publish to npm so `npx git-dojo` starts the server and opens the browser.
-      Node won't strip types inside `node_modules`, so this needs a compile step for `server/`.
-- [ ] **Docker image** (`docker run -p 4174:4174 git-dojo`). Needs a configurable bind address inside the
-      container while keeping the localhost `Host`/`Origin` checks.
-- [ ] Prerequisite check on startup (Git present, version, Node version) with a friendly message
+- [x] **One-command install:** `npx git-dojo` starts the server and opens the browser (server compiled to `lib/`,
+      no runtime dependencies)
+- [x] **Docker image** with Git included: `docker run -p 127.0.0.1:4174:4174 ghcr.io/gohs091/git-dojo` (amd64 + arm64)
+- [x] Friendly error when Git is missing or the port is taken
+- [ ] Warn when the installed Git is too old for a scenario
 
 ## Phase 2: More scenarios
 

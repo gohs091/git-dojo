@@ -1,20 +1,45 @@
 {
   "name": "git-dojo",
   "version": "0.2.0",
-  "private": true,
+  "description": "Practice recovering from real-world Git accidents, using real Git in a safe local sandbox.",
   "license": "MIT",
   "type": "module",
-  "description": "실제 git으로 협업 사고 상황을 재현하고 터미널에서 직접 해결해 보는 훈련장",
+  "keywords": [
+    "git",
+    "git-tutorial",
+    "learning",
+    "education",
+    "interactive",
+    "terminal",
+    "sandbox",
+    "merge-conflict"
+  ],
+  "homepage": "https://github.com/gohs091/git-dojo#readme",
+  "bugs": "https://github.com/gohs091/git-dojo/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gohs091/git-dojo.git"
+  },
+  "bin": {
+    "git-dojo": "bin/git-dojo.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "concurrently -k -n server,web \"node --watch server/index.ts\" \"vite\"",
-    "build": "vite build",
+    "build": "vite build && npm run build:server",
+    "build:server": "node -e \"require('fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.server.json",
     "start": "node server/index.ts",
     "test": "node server/test.ts",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "smoke": "node scripts/smoke.js",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
@@ -22,6 +47,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }

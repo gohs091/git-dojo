@@ -1,0 +1,18 @@
+{
+  // Compiles the server to plain JavaScript in lib/ for the npm package and Docker image.
+  // (Node runs .ts directly in development, but not from inside node_modules.)
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "lib",
+    "rootDir": ".",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "jsx": "preserve",
+    "rewriteRelativeImportExtensions": true,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["server", "shared"],
+  "exclude": ["server/test.ts"]
+}

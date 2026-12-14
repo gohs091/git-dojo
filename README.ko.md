@@ -9,6 +9,22 @@
 
 ## 실행
 
+Node.js 22 이상과 git이 있다면 한 줄이면 됩니다. 브라우저가 http://localhost:4174 로 열립니다.
+
+```bash
+npx git-dojo          # 옵션: --port <번호>, --no-open, --help
+```
+
+Docker만 있다면 (git 포함 이미지):
+
+```bash
+docker run --rm -p 127.0.0.1:4174:4174 ghcr.io/gohs091/git-dojo
+```
+
+`127.0.0.1:` 을 꼭 붙여 주세요. 내 PC에서만 접속되도록 포트를 여는 설정입니다. 그냥 `-p 4174:4174` 로 열면 같은 네트워크의 다른 기기에서도 접속할 수 있게 됩니다.
+
+### 소스에서 실행 (개발)
+
 Node.js 24 이상과 git이 설치되어 있어야 합니다.
 
 ```bash
@@ -22,7 +38,8 @@ npm run build && npm start   # 빌드된 화면을 서버 하나로 실행: http
 
 ## 구조
 
-- `server/` 로컬 Node 서버. 시나리오마다 임시 폴더에 샌드박스를 만들고 유저가 입력한 git 명령을 그 안에서 실행합니다.
+- `bin/git-dojo.js` `npx git-dojo` 실행 명령.
+- `server/` 로컬 Node 서버 (`app.ts` 서버 본체, `index.ts` 개발용 실행). 시나리오마다 임시 폴더에 샌드박스를 만들고 유저가 입력한 git 명령을 그 안에서 실행합니다.
   - `sandbox.ts` 샌드박스 생성. 가짜 원격(bare 저장소), 동료의 clone, 내 clone을 만들고 전용 gitconfig로 실제 git 설정과 분리합니다.
   - `session.ts` 명령 실행(git + `ls`, `cat`, `cd` 등 기본 명령), 에디터용 파일 접근, 화면 상태(목표 달성 여부, 그래프) 계산.
   - `messages.ts` 터미널/서버 메시지 (언어별).

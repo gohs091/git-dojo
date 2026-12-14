@@ -53,21 +53,35 @@ Most scenarios take about 100 lines of TypeScript.
 
 ## Quick start
 
-Requirements: **Node.js 24+** and **Git** on your `PATH`.
+### With Node.js (22+) and Git
+
+```bash
+npx git-dojo
+```
+
+This starts the dojo on http://localhost:4174 and opens your browser. Options: `--port <n>`, `--no-open`, `--help`.
+
+### With Docker (Git included)
+
+```bash
+docker run --rm -p 127.0.0.1:4174:4174 ghcr.io/gohs091/git-dojo
+```
+
+Then open http://localhost:4174. Keep the `127.0.0.1:` prefix: it publishes the port to your machine only
+(see [Security](#security)).
+
+### From source
+
+Requirements: **Node.js 24+** and **Git**.
 
 ```bash
 git clone https://github.com/gohs091/git-dojo.git
 cd git-dojo
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5173, with reload
 ```
 
-To run a production build from a single server:
-
-```bash
-npm run build
-npm start          # http://localhost:4174  (set PORT to change)
-```
+`npm run build && npm start` serves the production build from a single server on http://localhost:4174.
 
 ### Terminal commands
 
@@ -110,8 +124,10 @@ Browser (React + Vite)                 Local Node server (127.0.0.1 only)
 ### Project layout
 
 ```
+bin/git-dojo.js     CLI entry point (npx git-dojo)
 server/
-  index.ts          HTTP API + static file server
+  app.ts            HTTP API + static file server
+  index.ts          Development entry point (npm start)
   sandbox.ts        Builds the isolated repos and shared base project
   session.ts        Command execution, file access, view computation
   shell.ts          Minimal shell parser (quotes, &&, ;, >, >>)
@@ -123,7 +139,11 @@ shared/
   i18n.ts           Supported languages
 src/                React UI (App, Guide, Terminal, Editor)
   i18n.tsx          UI strings, per language, and the language picker
+scripts/smoke.js    End-to-end check against a running server (used by CI for the npm package and Docker image)
 ```
+
+`npm run build` produces `dist/` (the UI) and `lib/` (the server compiled to JavaScript). The npm package and the
+Docker image ship only those two folders plus `bin/`, with no runtime dependencies.
 
 ## Testing
 
@@ -146,6 +166,10 @@ and config. For that reason:
 
 - the server binds to `127.0.0.1` and rejects requests whose `Host` or `Origin` is not local;
 - **do not expose it to a network or host it publicly** in its current form.
+
+The Docker image has to listen on all interfaces *inside* the container, so it's up to the port mapping to keep it
+private. Always publish it as `-p 127.0.0.1:4174:4174`. A plain `-p 4174:4174` makes it reachable from your
+network. Running in a container does limit what a command can reach to the container itself.
 
 A hosted, multi-user version would need real isolation (containers or micro-VMs). It's on the
 [roadmap](ROADMAP.md).
