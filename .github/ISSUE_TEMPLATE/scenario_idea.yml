@@ -1,0 +1,52 @@
+name: Scenario idea
+description: Propose a Git accident that learners should practice recovering from.
+labels: [scenario-idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good scenarios are **one real accident** that happens on teams, can be fixed in 5–15 minutes, and teach
+        a concept, not just a command. See [CONTRIBUTING.md](../blob/master/CONTRIBUTING.md#writing-a-scenario)
+        for how scenarios work.
+  - type: textarea
+    id: story
+    attributes:
+      label: The accident
+      description: What went wrong? Tell it as a short story from the learner's point of view.
+      placeholder: I rebased my branch and force-pushed, then my teammate said their commits disappeared...
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What does "fixed" look like?
+      description: The end state that the checks should verify (branches, files, history).
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Possible solution(s)
+      description: One or more ways to fix it. Listing alternatives helps us write checks that accept all of them.
+      render: shell
+  - type: dropdown
+    id: level
+    attributes:
+      label: Difficulty
+      options:
+        - "1 - Beginner"
+        - "2 - Intermediate"
+        - "3 - Advanced"
+    validations:
+      required: true
+  - type: input
+    id: topics
+    attributes:
+      label: Git topics
+      placeholder: e.g. rebase, reflog, push --force-with-lease
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to implement this scenario myself

@@ -1,5 +1,8 @@
 # Git Dojo
 
+[![CI](https://github.com/gohs091/git-dojo/actions/workflows/ci.yml/badge.svg)](https://github.com/gohs091/git-dojo/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **English** | [한국어](README.ko.md)
 
 **Practice recovering from real-world Git accidents, using real Git in a safe sandbox.**

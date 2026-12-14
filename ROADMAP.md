@@ -11,8 +11,9 @@ Make the project easy to trust, find and contribute to.
 - [ ] Rename the repository to `git-dojo` and detach it from its unrelated fork network
 - [ ] Repository description, topics (`git`, `learning`, `education`, `terminal`, `sandbox`) and social preview image
 - [ ] Screenshot / demo GIF in the README
-- [ ] CI with GitHub Actions: `npm run typecheck` + `npm test` on Linux, macOS and Windows
-- [ ] Issue templates (bug, scenario idea), PR template, `CODE_OF_CONDUCT.md`, `SECURITY.md`
+- [x] CI with GitHub Actions: `npm run typecheck` + `npm test` on Linux, macOS and Windows
+- [x] Issue templates (bug, scenario idea, feature), PR template, `SECURITY.md`
+- [ ] `CODE_OF_CONDUCT.md`
 - [ ] Tag `v0.1.0` and start a `CHANGELOG.md`; automate releases
 
 ## Phase 1: Reach learners worldwide

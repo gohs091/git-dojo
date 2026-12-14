@@ -1,0 +1,48 @@
+name: Bug report
+description: Something broke, a check rejected a valid fix, or the terminal behaved unexpectedly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! If this is a **security** issue (for example, reaching the server from another
+        origin or machine), please don't file it here. See [SECURITY.md](../blob/master/SECURITY.md).
+  - type: input
+    id: scenario
+    attributes:
+      label: Scenario
+      description: Which scenario were you in? Leave empty if it's not scenario-specific.
+      placeholder: e.g. merge-conflict
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands you typed
+      description: Paste the terminal session, or at least the commands, in order.
+      render: shell
+  - type: input
+    id: os
+    attributes:
+      label: OS
+      placeholder: e.g. Windows 11, macOS 15, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Node.js and Git versions
+      description: Output of `node --version` and `git --version`
+      placeholder: e.g. v24.15.0, git 2.51.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: e.g. Chrome 143
