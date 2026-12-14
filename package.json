@@ -1,6 +1,6 @@
 {
   "name": "git-dojo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Practice recovering from real-world Git accidents, using real Git in a safe local sandbox.",
   "license": "MIT",
   "type": "module",

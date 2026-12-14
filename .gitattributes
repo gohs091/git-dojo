@@ -1,0 +1,3 @@
+# Keep LF everywhere so the CLI's shebang and the published package work on every OS.
+* text=auto eol=lf
+*.png binary
