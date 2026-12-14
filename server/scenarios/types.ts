@@ -22,7 +22,7 @@ export interface Step {
 /** Everything a learner reads, in one language. Markdown supports paragraphs, `### `, `- `, ``` fences, `code` and **bold**. */
 export interface ScenarioText {
   title: string;
-  /** One line for the scenario card. */
+  /** One line for the scenario card. Inline `code` and **bold** only. */
   summary: string;
   story: string;
   goal: string;

@@ -42,12 +42,14 @@ You fix it from a browser-based terminal while the commit graph updates live.
 |---|----------|:-----:|--------|
 | 1 | Push rejected: a teammate pushed first | ★ | `push` `pull` `rebase` |
 | 2 | Can't pull with uncommitted changes | ★ | `pull` `stash` |
-| 3 | Your first merge conflict | ★★ | `merge` `conflict` |
-| 4 | Conflict while pulling | ★★ | `push` `pull` `conflict` |
-| 5 | Committed to `main` by mistake | ★★ | `branch` `reset` |
-| 6 | Undo a commit that's already pushed | ★★ | `revert` `reset` `push` |
-| 7 | Committed in detached HEAD | ★★★ | `checkout` `branch` `merge` |
-| 8 | Commits gone after `reset --hard` | ★★★ | `reset` `reflog` |
+| 3 | Staged a file you didn't mean to | ★ | `add` `restore` |
+| 4 | Forgot a file in your last commit | ★ | `commit` `amend` |
+| 5 | Your first merge conflict | ★★ | `merge` `conflict` |
+| 6 | Conflict while pulling | ★★ | `push` `pull` `conflict` |
+| 7 | Committed to `main` by mistake | ★★ | `branch` `reset` |
+| 8 | Undo a commit that's already pushed | ★★ | `revert` `reset` `push` |
+| 9 | Committed in detached HEAD | ★★★ | `checkout` `branch` `merge` |
+| 10 | Commits gone after `reset --hard` | ★★★ | `reset` `reflog` |
 
 Want a scenario that isn't here? [Open an issue](../../issues) or [write one](CONTRIBUTING.md#writing-a-scenario).
 Most scenarios take about 100 lines of TypeScript.

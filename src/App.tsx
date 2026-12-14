@@ -124,7 +124,9 @@ function Main() {
               {solved.includes(m.id) && <span className="badge badge-ok">{t.home.solved}</span>}
             </div>
             <h2>{m.title}</h2>
-            <p>{m.summary}</p>
+            <p>
+              <Inline text={m.summary} />
+            </p>
             <div className="tags">
               {m.tags.map((tag) => (
                 <span key={tag} className="tag">

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Scenario **Staged a file you didn't mean to** (`restore --staged`): commit only the real fix and keep a local
+  debug setting out of the commit.
+- Scenario **Forgot a file in your last commit** (`commit --amend`): add the missing file and fix a typo in the
+  message without making an extra commit.
+
+### Fixed
+
+- Inline code inside bold scenario text (for example in *Your push was rejected*) showed raw backticks.
+- Scenario card summaries now render inline code.
+
 ## [0.3.0] - 2026-12-14
 
 Run Git Dojo with one command: `npx git-dojo`, or with Docker.

@@ -36,8 +36,6 @@ Each of these is a self-contained contribution (see [CONTRIBUTING.md](CONTRIBUTI
 
 | Scenario | Level | Topics |
 |----------|:-----:|--------|
-| 🟢 Forgot a file in the last commit / typo in the message | ★ | `commit --amend` |
-| 🟢 Staged the wrong file | ★ | `restore --staged` |
 | 🟢 `.gitignore` doesn't ignore an already tracked file | ★ | `rm --cached` |
 | 🟢 Deleted a branch that wasn't merged | ★★ | `branch -D`, `reflog` |
 | Rebase stopped with a conflict | ★★ | `rebase --continue/--abort` |
