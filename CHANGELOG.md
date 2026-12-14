@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+Git Dojo now speaks English as well as Korean.
+
 ### Added
 
 - English translation of the whole app: UI, terminal and server messages, and all eight scenarios.
@@ -40,5 +44,6 @@ First public release.
 - CI on Ubuntu, macOS and Windows; issue forms, PR template, contributing guide, roadmap and security policy.
 - MIT license.
 
-[Unreleased]: https://github.com/gohs091/git-dojo/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gohs091/git-dojo/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/gohs091/git-dojo/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/gohs091/git-dojo/releases/tag/v0.1.0
