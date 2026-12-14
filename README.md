@@ -1,44 +1,153 @@
-# Git 도장
+# Git Dojo
 
-협업하다 겪는 git 사고(push 거절, merge conflict, 날아간 커밋 등)를 **실제 git**으로 재현하고,
-터미널처럼 생긴 화면에서 직접 해결해 보는 모의 훈련장입니다. 터미널 시리즈(git → docker → kubernetes → aws)의 1탄입니다.
+**English** | [한국어](README.ko.md)
 
-## 실행
+**Practice recovering from real-world Git accidents, using real Git in a safe sandbox.**
 
-Node.js 24 이상과 git이 설치되어 있어야 합니다.
+Most Git tutorials teach commands. Git Dojo teaches the moments when things go wrong in a team:
+a rejected push, your first merge conflict, commits made on the wrong branch, work that seems to vanish after
+`reset --hard`. Each scenario rebuilds the accident in a throwaway repository with a teammate and a remote.
+You fix it from a browser-based terminal while the commit graph updates live.
+
+> **Status: early (v0.1).** The UI and scenario text are currently in **Korean**. English localization is the
+> top item on the [roadmap](ROADMAP.md). Contributions are very welcome.
+
+## Why Git Dojo
+
+- **Real Git, not a simulation.** Your commands run against the actual `git` binary, so the output,
+  error messages and edge cases are the ones you'll see at work.
+- **Results are checked, not keystrokes.** Goals are verified by inspecting repository state, so any
+  valid solution passes, not only the one in the answer key.
+- **A teammate and a remote are already set up.** Every scenario has a bare "origin" and a teammate's clone,
+  so collaboration problems (diverged history, conflicts on pull) happen for real.
+- **See local and remote side by side.** Two live commit graphs show what your commands just did to `HEAD`,
+  branches and `origin`.
+- **Built-in editor** for resolving conflict markers without leaving the page.
+- **Guided learning:** story, concepts, progressive hints and a step-by-step solution that explains *why*.
+- **Deterministic and offline.** Setups use fixed timestamps, so they produce the same history (and hashes)
+  every time. No network access is needed.
+
+## Scenarios
+
+| # | Scenario | Level | Topics |
+|---|----------|:-----:|--------|
+| 1 | Push rejected: a teammate pushed first | ★ | `push` `pull` `rebase` |
+| 2 | Can't pull with uncommitted changes | ★ | `pull` `stash` |
+| 3 | Your first merge conflict | ★★ | `merge` `conflict` |
+| 4 | Conflict while pulling | ★★ | `push` `pull` `conflict` |
+| 5 | Committed to `main` by mistake | ★★ | `branch` `reset` |
+| 6 | Undo a commit that's already pushed | ★★ | `revert` `reset` `push` |
+| 7 | Committed in detached HEAD | ★★★ | `checkout` `branch` `merge` |
+| 8 | Commits gone after `reset --hard` | ★★★ | `reset` `reflog` |
+
+Want a scenario that isn't here? [Open an issue](../../issues) or [write one](CONTRIBUTING.md#writing-a-scenario).
+Most scenarios take about 100 lines of TypeScript.
+
+## Quick start
+
+Requirements: **Node.js 24+** and **Git** on your `PATH`.
 
 ```bash
+git clone https://github.com/gohs091/github-action-course.git git-dojo
+cd git-dojo
 npm install
-npm run dev      # 개발: http://localhost:5173
+npm run dev        # http://localhost:5173
 ```
+
+To run a production build from a single server:
 
 ```bash
-npm run build && npm start   # 빌드된 화면을 서버 하나로 실행: http://localhost:4174
+npm run build
+npm start          # http://localhost:4174  (set PORT to change)
 ```
 
-## 구조
+### Terminal commands
 
-- `server/` 로컬 Node 서버. 시나리오마다 임시 폴더에 샌드박스를 만들고 유저가 입력한 git 명령을 그 안에서 실행합니다.
-  - `sandbox.ts` 샌드박스 생성. 가짜 원격(bare 저장소), 동료의 clone, 내 clone을 만들고 전용 gitconfig로 실제 git 설정과 분리합니다.
-  - `session.ts` 명령 실행(git + `ls`, `cat`, `cd` 등 기본 명령), 에디터용 파일 접근, 화면 상태(목표 달성 여부, 그래프) 계산.
-  - `scenarios/` 시나리오 정의. 파일 하나가 시나리오 하나입니다.
-  - `test.ts` 모든 시나리오 자동 검증.
-- `src/` React 화면 (가이드, 터미널, 에디터, 목표/그래프 패널).
-- `shared/types.ts` 서버와 화면이 함께 쓰는 타입.
+The in-browser terminal runs `git` as-is plus a small set of shell built-ins:
 
-## 시나리오 추가하기
+| Command | Description |
+|---------|-------------|
+| `git ...` | Real Git |
+| `ls [-a]`, `cat`, `cd`, `pwd` | Browse files |
+| `code <file>` (also `vi`, `vim`, `nano`) | Open the file in the built-in editor |
+| `echo text > file`, `>>` | Write or append to a file |
+| `touch`, `mkdir`, `rm`, `mv` | Manage files |
+| `&&`, `;` | Chain commands |
+| `clear`, `help` | Utilities |
 
-`server/scenarios/` 에 파일을 만들고 `index.ts` 의 목록에 추가합니다. 시나리오는 세 부분입니다.
+No editor window can open, so Git runs with `GIT_EDITOR=true`: merge and revert messages are accepted as-is,
+and `git commit` needs `-m`.
 
-- `setup(sb)`: 기본 프로젝트 위에 문제 상황을 만드는 스크립트. `sb.me`(나), `sb.mate`(동료)로 커밋과 push를 합니다. 날짜가 고정되어 있어 매번 같은 히스토리가 만들어집니다.
-- `checks`: 목표 달성 여부를 저장소 상태로 판정하는 함수들. 특정 명령을 쳤는지가 아니라 **결과 상태**를 보므로 다른 방법으로 풀어도 통과합니다.
-- `meta`: 상황 설명, 개념, 힌트, 해설(`solution`), 정리.
+## How it works
 
-`npm test` 는 각 시나리오를 실제로 만들어서 (1) 처음에는 미해결인지, (2) `solution` 을 그대로 실행하면 모든 목표가 달성되는지,
-(3) 에러가 나야 하는 단계에서 실제로 에러가 나는지 확인합니다. 시나리오를 추가하거나 고치면 반드시 돌려 주세요.
+```
+Browser (React + Vite)                 Local Node server (127.0.0.1 only)
+┌──────────────────────────┐  HTTP   ┌──────────────────────────────────────────────┐
+│ Guide │ Terminal │ Graph │ ──────▶ │ Session ─ parses the line, runs git/built-ins│
+│       │  Editor  │ Goals │ ◀────── │ Sandbox ─ temp dir per scenario:             │
+└──────────────────────────┘  view   │   remote/shop-api.git   bare "origin"        │
+                                     │   team/shop-api         teammate's clone     │
+                                     │   home/shop-api         your clone (~)       │
+                                     │   gitconfig             isolated from yours  │
+                                     └──────────────────────────────────────────────┘
+```
 
-## 알아둘 점
+- Each scenario gets its own temp directory with a dedicated `gitconfig` (`GIT_CONFIG_GLOBAL`,
+  `GIT_CONFIG_NOSYSTEM`). Your real Git settings and credentials are never read or changed.
+- The remote shows as `https://git.example.com/team/shop-api.git`, but `url.<base>.insteadOf` maps it
+  to the local bare repository.
+- After every command the server recomputes the view: current branch, in-progress operation
+  (merge/rebase/…), goal checks and both commit graphs.
 
-- 서버는 `127.0.0.1` 에만 열리고 로컬 브라우저의 요청만 받습니다. 유저 입력을 실제로 실행하는 구조이므로 외부에 공개된 서버로 띄우면 안 됩니다.
-- 에디터 창을 띄울 수 없어서 `GIT_EDITOR=true` 로 실행합니다. merge/revert의 기본 메시지는 그대로 받아들여지고, `git commit` 은 `-m` 이 필요합니다.
-- 원격 주소는 `https://git.example.com/team/shop-api.git` 로 보이지만 `insteadOf` 설정으로 로컬 bare 저장소에 연결됩니다. 네트워크를 쓰지 않습니다.
+### Project layout
+
+```
+server/
+  index.ts          HTTP API + static file server
+  sandbox.ts        Builds the isolated repos and shared base project
+  session.ts        Command execution, file access, view computation
+  shell.ts          Minimal shell parser (quotes, &&, ;, >, >>)
+  scenarios/        One file per scenario + index.ts (display order)
+  test.ts           Verifies every scenario end to end
+shared/types.ts     Types shared by server and UI
+src/                React UI (App, Guide, Terminal, Editor)
+```
+
+## Testing
+
+```bash
+npm test           # builds every scenario with real git and replays its solution
+npm run typecheck
+```
+
+For each scenario, `npm test` checks that:
+
+1. the goals are **not** met right after setup,
+2. replaying the documented solution meets **all** goals, and
+3. steps marked as "this should fail" really fail.
+
+## Security
+
+Git Dojo executes what you type. Git itself can run arbitrary programs (aliases, hooks, `core.*` settings),
+so **the sandbox is not a security boundary**. It only keeps scenarios separate from your real repositories
+and config. For that reason:
+
+- the server binds to `127.0.0.1` and rejects requests whose `Host` or `Origin` is not local;
+- **do not expose it to a network or host it publicly** in its current form.
+
+A hosted, multi-user version would need real isolation (containers or micro-VMs). It's on the
+[roadmap](ROADMAP.md).
+
+## Contributing
+
+New scenarios, translations, bug reports and UX ideas are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for the scenario format and development workflow, and [ROADMAP.md](ROADMAP.md) for what's planned.
+
+## Vision
+
+Git Dojo is the first part of a planned series of "break it, then fix it" terminal dojos:
+**Git → Docker → Kubernetes → AWS**.
+
+## License
+
+[MIT](LICENSE)
