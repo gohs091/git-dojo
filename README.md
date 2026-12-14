@@ -1,6 +1,7 @@
 # Git Dojo
 
 [![CI](https://github.com/gohs091/git-dojo/actions/workflows/ci.yml/badge.svg)](https://github.com/gohs091/git-dojo/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/git-dojo)](https://www.npmjs.com/package/git-dojo)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **English** | [한국어](README.ko.md)
