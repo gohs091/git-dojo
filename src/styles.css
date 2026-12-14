@@ -11,6 +11,11 @@
   --danger: #ff7a7a;
   --term-bg: #0c0e12;
   --mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'D2Coding', 'Malgun Gothic', monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+}
+
+/* Korean reads best with a Korean font first. */
+:root:lang(ko) {
   --sans: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
 }
 
@@ -70,7 +75,7 @@ code {
   text-align: center;
 }
 
-/* ---- 공통 부품 ---- */
+/* ---- Shared components ---- */
 
 .btn {
   font: inherit;
@@ -128,7 +133,7 @@ code {
   color: var(--danger);
 }
 
-/* ---- 목록 화면 ---- */
+/* ---- Scenario list ---- */
 
 .home {
   max-width: 1080px;
@@ -192,7 +197,7 @@ code {
   padding: 0 6px;
 }
 
-/* ---- 훈련 화면 ---- */
+/* ---- Scenario screen ---- */
 
 .play {
   display: grid;
@@ -336,7 +341,7 @@ code {
   margin: 12px 0;
 }
 
-/* ---- 가운데: 터미널 + 에디터 ---- */
+/* ---- Center: terminal + editor ---- */
 
 .work {
   display: flex;
@@ -491,7 +496,7 @@ code {
   overflow: auto;
 }
 
-/* ---- 오른쪽: 목표 / 파일 / 그래프 ---- */
+/* ---- Right: goals / files / graphs ---- */
 
 .checks,
 .files {
@@ -553,7 +558,7 @@ code {
   white-space: pre;
 }
 
-/* ---- 좁은 화면: 세로로 쌓기 ---- */
+/* ---- Narrow screens: stack vertically ---- */
 
 @media (max-width: 1100px) {
   .play {
@@ -581,4 +586,16 @@ code {
   .play-head {
     flex-wrap: wrap;
   }
+}
+
+/* ---- Language picker ---- */
+.home-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lang-select {
+  appearance: auto;
+  padding: 4px 8px;
 }

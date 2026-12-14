@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- English translation of the whole app: UI, terminal and server messages, and all eight scenarios.
+- Language picker (English / 한국어). The default follows the browser language, and the choice is remembered.
+  Switching languages keeps the current scenario's progress.
+- `npm test -- <id>...` runs only the given scenarios, and `npm test` now checks that every translation has one
+  explanation per solution step and one label per goal.
+
+### Changed
+
+- Scenario format: behavior (`setup`, `checks`, `solution`) is separate from per-language text (`text.en`,
+  `text.ko`). English is required; untranslated languages fall back to English.
+- The sandbox's base project (`shop-api`) now uses English comments and README.
+- Code comments are in English.
+
 ## [0.1.0] - 2026-12-14
 
 First public release.

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-// ---- ANSI 색상 (git 출력) ----
+// ---- ANSI colors (git output) ----
 
-/** git 이 내보내는 ANSI 색상 코드를 span 으로 바꾼다 */
+/** Turns the ANSI color codes git prints into spans. */
 export function Ansi({ text }: { text: string }) {
   const nodes: ReactNode[] = [];
   let fg: string | null = null;
@@ -34,7 +34,7 @@ export function Ansi({ text }: { text: string }) {
   return <>{nodes}</>;
 }
 
-// ---- 아주 작은 마크다운 (시나리오 본문용) ----
+// ---- A tiny Markdown renderer (for scenario text) ----
 
 function inline(text: string): ReactNode[] {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, i) => {
@@ -44,7 +44,12 @@ function inline(text: string): ReactNode[] {
   });
 }
 
-/** 지원: 문단, `### 제목`, `- 목록`, ``` 코드 블록, `코드`, **굵게** */
+/** Inline Markdown only: `code` and **bold**. */
+export function Inline({ text }: { text: string }) {
+  return <>{inline(text)}</>;
+}
+
+/** Supports paragraphs, `### heading`, `- list`, ``` code blocks, `code` and **bold**. */
 export function Md({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
   const lines = text.split('\n');

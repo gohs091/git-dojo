@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Locale } from '../shared/i18n.ts';
 import type { ScenarioMeta, View } from '../shared/types.ts';
 import { api } from './api.ts';
 import { Editor } from './Editor.tsx';
 import { Guide } from './Guide.tsx';
+import { detectLocale, I18nContext, LanguagePicker, MESSAGES, saveLocale, useI18n } from './i18n.tsx';
 import { Terminal, type Entry } from './Terminal.tsx';
-import { Ansi } from './text.tsx';
+import { Ansi, Inline } from './text.tsx';
 
-const LEVELS = { 1: '입문', 2: '실전', 3: '위기' } as const;
 const SOLVED_KEY = 'git-dojo:solved';
 
 function loadSolved(): string[] {
@@ -18,14 +19,48 @@ function loadSolved(): string[] {
 }
 
 export function App() {
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    const initial = detectLocale();
+    api.setLocale(initial);
+    return initial;
+  });
+  const setLocale = useCallback((next: Locale) => {
+    api.setLocale(next);
+    saveLocale(next);
+    setLocaleState(next);
+  }, []);
+  const i18n = useMemo(() => ({ locale, t: MESSAGES[locale], setLocale }), [locale, setLocale]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = MESSAGES[locale].appName;
+  }, [locale]);
+
+  return (
+    <I18nContext.Provider value={i18n}>
+      <Main />
+    </I18nContext.Provider>
+  );
+}
+
+function Main() {
+  const { locale, t } = useI18n();
   const [metas, setMetas] = useState<ScenarioMeta[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [solved, setSolved] = useState<string[]>(loadSolved);
 
+  // Refetch in the new language, keeping the old list on screen meanwhile so an open scenario stays mounted.
   useEffect(() => {
-    api.scenarios().then(setMetas, (e: Error) => setError(e.message));
-  }, []);
+    let stale = false;
+    api.scenarios().then(
+      (m) => !stale && setMetas(m),
+      (e: Error) => !stale && setError(e.message),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [locale]);
 
   const markSolved = useCallback((id: string) => {
     setSolved((prev) => {
@@ -34,7 +69,7 @@ export function App() {
       try {
         localStorage.setItem(SOLVED_KEY, JSON.stringify(next));
       } catch {
-        // 저장이 막힌 브라우저에서도 훈련은 계속할 수 있다
+        // Practice still works when storage is blocked.
       }
       return next;
     });
@@ -43,14 +78,14 @@ export function App() {
   if (error) {
     return (
       <div className="center">
-        <p>서버에 연결할 수 없습니다: {error}</p>
+        <p>{t.serverUnreachable(error)}</p>
         <p className="muted">
-          <code>npm run dev</code> 로 서버와 화면을 함께 실행했는지 확인해 주세요.
+          <Inline text={t.serverHint} />
         </p>
       </div>
     );
   }
-  if (!metas) return <div className="center muted">불러오는 중...</div>;
+  if (!metas) return <div className="center muted">{t.loading}</div>;
 
   const index = metas.findIndex((m) => m.id === currentId);
   if (index >= 0) {
@@ -69,13 +104,15 @@ export function App() {
   return (
     <div className="home">
       <header className="home-head">
-        <h1>Git 도장</h1>
+        <div className="home-title">
+          <h1>{t.appName}</h1>
+          <LanguagePicker />
+        </div>
         <p>
-          협업하다 한 번쯤 겪는 git 사고를 <b>진짜 git</b>으로 재현해 두었습니다. 터미널에서 직접 해결해 보세요.
-          여기서는 무엇을 망가뜨려도 괜찮습니다.
+          <Inline text={t.home.intro} />
         </p>
         <p className="muted">
-          진행: {solved.filter((id) => metas.some((m) => m.id === id)).length} / {metas.length} 해결
+          {t.home.progress(solved.filter((id) => metas.some((m) => m.id === id)).length, metas.length)}
         </p>
       </header>
       <div className="cards">
@@ -83,15 +120,15 @@ export function App() {
           <button key={m.id} className="card" onClick={() => setCurrentId(m.id)}>
             <div className="card-top">
               <span className="card-no">{String(i + 1).padStart(2, '0')}</span>
-              <span className={`badge level-${m.level}`}>{LEVELS[m.level]}</span>
-              {solved.includes(m.id) && <span className="badge badge-ok">해결</span>}
+              <span className={`badge level-${m.level}`}>{t.levels[m.level]}</span>
+              {solved.includes(m.id) && <span className="badge badge-ok">{t.home.solved}</span>}
             </div>
             <h2>{m.title}</h2>
             <p>{m.summary}</p>
             <div className="tags">
-              {m.tags.map((t) => (
-                <span key={t} className="tag">
-                  {t}
+              {m.tags.map((tag) => (
+                <span key={tag} className="tag">
+                  {tag}
                 </span>
               ))}
             </div>
@@ -110,6 +147,7 @@ interface PlayProps {
 }
 
 function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
+  const { locale, t } = useI18n();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -119,6 +157,7 @@ function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const previous = useRef<string | null>(null);
+  const viewLocale = useRef(locale);
 
   useEffect(() => {
     let stale = false;
@@ -141,6 +180,16 @@ function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
     };
   }, [meta.id, attempt]);
 
+  // After a language switch, fetch the view again so goal labels follow.
+  useEffect(() => {
+    if (!sessionId || viewLocale.current === locale) return;
+    viewLocale.current = locale;
+    api.view(sessionId).then(
+      (r) => setView(r.view),
+      () => {},
+    );
+  }, [locale, sessionId]);
+
   useEffect(() => {
     if (view?.solved) onSolved(meta.id);
   }, [view?.solved, meta.id, onSolved]);
@@ -158,7 +207,7 @@ function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
       setView(r.view);
       if (r.openFile) setFile(r.openFile);
     } catch (e) {
-      out = `[훈련장] ${(e as Error).message}\n`;
+      out = t.play.errorLine((e as Error).message);
     }
     setEntries((prev) => (clear ? [] : prev.map((entry, i) => (i === prev.length - 1 ? { ...entry, out } : entry))));
     setRevision((n) => n + 1);
@@ -171,32 +220,33 @@ function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
     <div className="play">
       <header className="play-head">
         <button className="btn" onClick={onExit}>
-          ← 목록
+          {t.play.back}
         </button>
         <h1>{meta.title}</h1>
-        <span className={`badge level-${meta.level}`}>{LEVELS[meta.level]}</span>
+        <span className={`badge level-${meta.level}`}>{t.levels[meta.level]}</span>
         <span className="spacer" />
         {view?.solved && onNext && (
           <button className="btn btn-primary" onClick={onNext}>
-            다음 훈련 →
+            {t.play.next}
           </button>
         )}
-        <button className="btn" onClick={() => setAttempt((n) => n + 1)} title="상황을 처음 상태로 다시 만듭니다">
-          처음부터 다시
+        <button className="btn" onClick={() => setAttempt((n) => n + 1)} title={t.play.restartTitle}>
+          {t.play.restart}
         </button>
+        <LanguagePicker />
       </header>
 
       <Guide meta={meta} solved={view?.solved ?? false} />
 
       <main className="work">
         {error ? (
-          <div className="center">상황을 준비하지 못했습니다: {error}</div>
+          <div className="center">{t.play.setupFailed(error)}</div>
         ) : !view ? (
-          <div className="center muted">상황을 만드는 중... (실제 저장소를 준비하고 있어요)</div>
+          <div className="center muted">{t.play.settingUp}</div>
         ) : (
           <>
             <Terminal
-              intro={`[훈련장] ${meta.title}\nhelp 를 입력하면 쓸 수 있는 명령을 볼 수 있어요. 파일을 고칠 때는 오른쪽 파일 목록을 클릭하거나 code <파일> 을 입력하세요.`}
+              intro={t.play.intro(meta.title)}
               entries={entries}
               view={view}
               busy={busy}
@@ -221,11 +271,11 @@ function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
           <>
             <section>
               <h3>
-                목표 <span className="muted">{done}/{view.checks.length}</span>
+                {t.play.goals} <span className="muted">{done}/{view.checks.length}</span>
               </h3>
               <ul className="checks">
-                {view.checks.map((c) => (
-                  <li key={c.label} className={c.done ? 'check check-done' : 'check'}>
+                {view.checks.map((c, i) => (
+                  <li key={i} className={c.done ? 'check check-done' : 'check'}>
                     <span className="check-box" aria-hidden="true">
                       {c.done ? '✓' : ''}
                     </span>
@@ -233,17 +283,17 @@ function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
                   </li>
                 ))}
               </ul>
-              {view.solved && <div className="solved-banner">모든 목표를 달성했습니다.</div>}
+              {view.solved && <div className="solved-banner">{t.play.allDone}</div>}
             </section>
 
             <section>
-              <h3>파일</h3>
+              <h3>{t.play.files}</h3>
               <ul className="files">
                 {view.files.map((f) => (
                   <li key={f.path}>
                     <button className={f.path === file ? 'file file-open' : 'file'} onClick={() => setFile(f.path)}>
                       {f.path}
-                      {f.conflict && <span className="badge badge-warn">충돌</span>}
+                      {f.conflict && <span className="badge badge-warn">{t.play.conflict}</span>}
                     </button>
                   </li>
                 ))}
@@ -251,13 +301,12 @@ function Play({ meta, onExit, onSolved, onNext }: PlayProps) {
             </section>
 
             <section>
-              <h3>내 로컬 저장소</h3>
-              <pre className="graph">{view.graphLocal ? <Ansi text={view.graphLocal} /> : '(커밋 없음)'}</pre>
-              <h3>원격 저장소 (origin) 의 실제 상태</h3>
-              <pre className="graph">{view.graphRemote ? <Ansi text={view.graphRemote} /> : '(커밋 없음)'}</pre>
+              <h3>{t.play.local}</h3>
+              <pre className="graph">{view.graphLocal ? <Ansi text={view.graphLocal} /> : t.play.noCommits}</pre>
+              <h3>{t.play.remote}</h3>
+              <pre className="graph">{view.graphRemote ? <Ansi text={view.graphRemote} /> : t.play.noCommits}</pre>
               <p className="muted small">
-                로컬 그래프의 <code>origin/main</code> 은 마지막으로 fetch/pull/push 했을 때의 기억입니다. 원격의
-                실제 상태와 다를 수 있습니다.
+                <Inline text={t.play.originNote} />
               </p>
             </section>
           </>

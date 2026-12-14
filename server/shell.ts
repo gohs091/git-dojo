@@ -1,6 +1,17 @@
+/** Why a command line could not be parsed. Translated for the learner in `server/messages.ts`. */
+export type ShellSyntaxReason = 'unclosedQuote' | 'missingRedirectTarget' | 'pipeUnsupported';
+
+export class ShellSyntaxError extends Error {
+  reason: ShellSyntaxReason;
+  constructor(reason: ShellSyntaxReason) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
 export type Tok = { t: 'word'; v: string } | { t: 'op'; v: string };
 
-/** 셸을 거치지 않고 명령 줄을 직접 토큰으로 나눈다 (따옴표, &&, ;, >, >>, | 만 이해한다) */
+/** Splits a command line into tokens without a real shell. Understands only quotes, &&, ;, >, >> and |. */
 export function tokenize(line: string): Tok[] {
   const toks: Tok[] = [];
   let word = '';
@@ -21,7 +32,7 @@ export function tokenize(line: string): Tok[] {
         if (end === '"' && line[i] === '\\' && (line[i + 1] === '"' || line[i + 1] === '\\')) i++;
         word += line[i];
       }
-      if (i >= line.length) throw new Error('따옴표가 닫히지 않았습니다.');
+      if (i >= line.length) throw new ShellSyntaxError('unclosedQuote');
     } else if (c === ' ' || c === '\t') {
       flush();
     } else if (c === '&' && line[i + 1] === '&') {
@@ -47,7 +58,7 @@ export function tokenize(line: string): Tok[] {
 export interface Command {
   words: string[];
   redirect?: { append: boolean; target: string };
-  /** 앞 명령과의 연결 방식 */
+  /** How this command is joined to the previous one. */
   join: '&&' | ';';
 }
 
@@ -64,10 +75,10 @@ export function parse(line: string): Command[] {
       current = { words: [], join: tok.v };
     } else if (tok.v === '>' || tok.v === '>>') {
       const next = toks[++i];
-      if (!next || next.t !== 'word') throw new Error('리다이렉트(>) 뒤에 파일 이름이 필요합니다.');
+      if (!next || next.t !== 'word') throw new ShellSyntaxError('missingRedirectTarget');
       current.redirect = { append: tok.v === '>>', target: next.v };
     } else {
-      throw new Error('이 훈련 터미널은 파이프(|)를 지원하지 않습니다.');
+      throw new ShellSyntaxError('pipeUnsupported');
     }
   }
   if (current.words.length) commands.push(current);

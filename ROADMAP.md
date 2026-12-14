@@ -20,9 +20,10 @@ Make the project easy to trust, find and contribute to.
 
 ## Phase 1: Reach learners worldwide
 
-- [ ] **Internationalization.** Move UI strings (`src/`), server messages (`server/`) and scenario text into
-      per-locale files. Ship **English** and **Korean**, and pick the default from the browser language with a switcher in the UI.
-- [ ] 🟢 Translate each existing scenario to English (one issue per scenario)
+- [x] **Internationalization.** UI strings, server messages and scenario text are per language. Ships
+      **English** and **Korean**, picks the default from the browser language, and has a switcher in the UI.
+- [x] Translate each existing scenario to English
+- [ ] 🟢 More languages (Japanese, Chinese, Spanish, ...). See [Translating](CONTRIBUTING.md#translating)
 - [ ] **One-command install:** publish to npm so `npx git-dojo` starts the server and opens the browser.
       Node won't strip types inside `node_modules`, so this needs a compile step for `server/`.
 - [ ] **Docker image** (`docker run -p 4174:4174 git-dojo`). Needs a configurable bind address inside the

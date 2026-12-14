@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { View } from '../shared/types.ts';
+import { useI18n } from './i18n.tsx';
 import { Ansi } from './text.tsx';
 
 export interface Entry {
@@ -7,7 +8,7 @@ export interface Entry {
   branch: string | null;
   state: string | null;
   cmd: string;
-  /** null 이면 아직 실행 중 */
+  /** null while the command is still running */
   out: string | null;
 }
 
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export function Terminal({ intro, entries, view, busy, onRun, onClear }: Props) {
+  const { t } = useI18n();
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [cursor, setCursor] = useState(-1);
@@ -87,7 +89,7 @@ export function Terminal({ intro, entries, view, busy, onRun, onClear }: Props) 
       className="terminal"
       ref={scroller}
       onMouseUp={() => {
-        // 출력 텍스트를 드래그해서 복사하는 중이 아니면 입력창에 포커스
+        // Focus the input unless the user is selecting output text to copy.
         if (!window.getSelection()?.toString()) inputRef.current?.focus();
       }}
     >
@@ -99,7 +101,7 @@ export function Terminal({ intro, entries, view, busy, onRun, onClear }: Props) 
             <span>{entry.cmd}</span>
           </div>
           {entry.out === null ? (
-            <div className="term-running">실행 중...</div>
+            <div className="term-running">{t.terminal.running}</div>
           ) : (
             entry.out && (
               <pre className="term-out">
@@ -121,7 +123,7 @@ export function Terminal({ intro, entries, view, busy, onRun, onClear }: Props) 
             spellCheck={false}
             autoComplete="off"
             autoCapitalize="off"
-            aria-label="터미널 명령 입력"
+            aria-label={t.terminal.inputLabel}
           />
         </div>
       )}

@@ -14,8 +14,9 @@ You fix it from a browser-based terminal while the commit graph updates live.
 
 ![Resolving a merge conflict in Git Dojo: guide on the left, real git output and the conflict editor in the middle, goals and live local/remote commit graphs on the right](docs/images/merge-conflict.png)
 
-> **Status: early (v0.1).** The UI and scenario text are currently in **Korean**. English localization is the
-> top item on the [roadmap](ROADMAP.md). Contributions are very welcome.
+> **Languages:** English and 한국어 (Korean). Switch any time with the language picker. Want Git Dojo in your
+> language? See [Translating](CONTRIBUTING.md#translating). Git's own output always stays in English, so what you
+> see matches what you'll search for online.
 
 ## Why Git Dojo
 
@@ -114,10 +115,14 @@ server/
   sandbox.ts        Builds the isolated repos and shared base project
   session.ts        Command execution, file access, view computation
   shell.ts          Minimal shell parser (quotes, &&, ;, >, >>)
-  scenarios/        One file per scenario + index.ts (display order)
+  messages.ts       Terminal and server messages, per language
+  scenarios/        One file per scenario (behavior + text per language) + index.ts (display order)
   test.ts           Verifies every scenario end to end
-shared/types.ts     Types shared by server and UI
+shared/
+  types.ts          Types shared by server and UI
+  i18n.ts           Supported languages
 src/                React UI (App, Guide, Terminal, Editor)
+  i18n.tsx          UI strings, per language, and the language picker
 ```
 
 ## Testing

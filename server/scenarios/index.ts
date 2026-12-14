@@ -8,7 +8,7 @@ import { stashPull } from './stash-pull.ts';
 import type { ScenarioDef } from './types.ts';
 import { wrongBranch } from './wrong-branch.ts';
 
-/** 화면에 보이는 순서 = 추천 학습 순서 */
+/** Display order = recommended learning order. */
 export const scenarios: ScenarioDef[] = [
   pushRejected,
   stashPull,

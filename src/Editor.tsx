@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { View } from '../shared/types.ts';
 import { api } from './api.ts';
+import { useI18n } from './i18n.tsx';
+import { Inline } from './text.tsx';
 
 interface Props {
   sessionId: string;
   path: string;
-  /** 터미널 명령이 실행될 때마다 증가. 저장하지 않은 수정이 없으면 파일을 다시 읽는다 */
+  /** Increments after every terminal command. The file is reloaded unless it has unsaved edits. */
   revision: number;
   onSaved(view: View): void;
   onClose(): void;
@@ -14,6 +16,7 @@ interface Props {
 const MARKER = /^(<<<<<<<|=======|>>>>>>>)/;
 
 export function Editor({ sessionId, path, revision, onSaved, onClose }: Props) {
+  const { t } = useI18n();
   const [content, setContent] = useState('');
   const [saved, setSaved] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +26,7 @@ export function Editor({ sessionId, path, revision, onSaved, onClose }: Props) {
   const loadedPath = useRef<string | null>(null);
 
   useEffect(() => {
-    // 다른 파일로 바꿀 때는 항상 새로 읽고, 같은 파일이면 수정 중이 아닐 때만 다시 읽는다
+    // Always load a newly opened file; reload the same file only when it has no unsaved edits.
     if (loadedPath.current === path && dirtyRef.current) return;
     let stale = false;
     api
@@ -72,22 +75,20 @@ export function Editor({ sessionId, path, revision, onSaved, onClose }: Props) {
       <div className="editor-bar">
         <span className="editor-path">
           {path}
-          {dirty && <span className="editor-dirty"> ● 저장 안 됨</span>}
+          {dirty && <span className="editor-dirty">{t.editor.unsaved}</span>}
         </span>
-        {markers > 0 && <span className="badge badge-warn">충돌 표시 {markers}줄 남음</span>}
+        {markers > 0 && <span className="badge badge-warn">{t.editor.markersLeft(markers)}</span>}
         <span className="spacer" />
         <button className="btn btn-primary" onClick={() => void save()} disabled={!dirty}>
-          저장 (Ctrl+S)
+          {t.editor.save}
         </button>
         <button className="btn" onClick={onClose}>
-          닫기
+          {t.editor.close}
         </button>
       </div>
       {markers > 0 && (
         <div className="editor-legend">
-          <code>{'<<<<<<<'}</code> ~ <code>=======</code> 사이는 <b>현재 브랜치(HEAD)</b> 쪽, <code>=======</code> ~{' '}
-          <code>{'>>>>>>>'}</code> 사이는 <b>합치려는 쪽</b> 내용입니다. 원하는 최종 모습으로 고치고 표시 줄 3개를
-          지운 뒤 저장하세요.
+          <Inline text={t.editor.legend} />
         </div>
       )}
       {error && <div className="editor-error">{error}</div>}
@@ -97,7 +98,7 @@ export function Editor({ sessionId, path, revision, onSaved, onClose }: Props) {
         onChange={(e) => setContent(e.target.value)}
         onKeyDown={onKeyDown}
         spellCheck={false}
-        aria-label={`${path} 편집`}
+        aria-label={t.editor.editLabel(path)}
       />
     </div>
   );

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const PROJECT = 'shop-api';
-/** 유저에게 보이는 가짜 원격 주소. gitconfig 의 insteadOf 로 로컬 bare 저장소에 연결된다. */
+/** Fake remote URL shown to the learner. `insteadOf` in the sandbox gitconfig maps it to a local bare repository. */
 export const URL_BASE = 'https://git.example.com/team/';
 export const BASE_DIR = path.join(fs.realpathSync(os.tmpdir()), 'git-dojo');
 
@@ -15,13 +15,13 @@ export interface GitResult {
   out: string;
 }
 
-/** 모든 시나리오가 공유하는 초기 프로젝트 파일 */
+/** Initial project files shared by every scenario. */
 export const BASE = {
   readme: `# shop-api
 
-작은 쇼핑몰 백엔드 API.
+A small online shop backend API.
 
-## 실행
+## Run
 
 npm start
 `,
@@ -31,7 +31,7 @@ npm start
   logLevel: 'info',
 };
 `,
-  cart: `// 장바구니
+  cart: `// Shopping cart
 function addItem(cart, item) {
   cart.items.push(item);
   return cart;
@@ -44,7 +44,7 @@ function removeItem(cart, itemId) {
 
 module.exports = { addItem, removeItem };
 `,
-  discount: `const RATE = 0.1; // 10% 할인
+  discount: `const RATE = 0.1; // 10% off
 
 function applyDiscount(price) {
   return price - price * RATE;
@@ -60,7 +60,7 @@ module.exports = { withTax };
 `,
 };
 
-/** 저장소 하나에서 특정 사람으로 행동하는 주체 (셋업 스크립트용) */
+/** Acts as one person in one clone (used by setup scripts). */
 export class Actor {
   sb: Sandbox;
   dir: string;
@@ -82,7 +82,7 @@ export class Actor {
     fs.writeFileSync(full, content);
   }
 
-  /** 파일들을 쓰고 커밋한 뒤 커밋 해시를 돌려준다 */
+  /** Writes the files, commits them and returns the commit hash. */
   commit(message: string, files: Record<string, string> = {}): string {
     for (const [file, content] of Object.entries(files)) this.write(file, content);
     this.git('add', '-A');
@@ -92,11 +92,11 @@ export class Actor {
 }
 
 /**
- * 시나리오 하나를 위한 격리된 작업 공간.
- *   root/gitconfig         샌드박스 전용 전역 설정 (유저의 실제 git 설정과 분리)
- *   root/remote/shop-api.git  가짜 origin (bare)
- *   root/team/shop-api     동료의 clone (유저에게 보이지 않음)
- *   root/home/shop-api     유저의 clone (터미널의 ~/shop-api)
+ * An isolated workspace for one scenario.
+ *   root/gitconfig            Sandbox-only global config (separate from the user's real git config)
+ *   root/remote/shop-api.git  Fake origin (bare)
+ *   root/team/shop-api        The teammate's clone (hidden from the learner)
+ *   root/home/shop-api        The learner's clone (~/shop-api in the terminal)
  */
 export class Sandbox {
   root: string;
@@ -105,7 +105,7 @@ export class Sandbox {
   remoteDir: string;
   remote: string;
   env: Record<string, string>;
-  /** 셋업이 기록해 두고 검사/해설에서 쓰는 값 (커밋 해시 등) */
+  /** Values recorded during setup for checks and solutions (commit hashes, etc.). */
   state: Record<string, string> = {};
   me: Actor;
   mate: Actor;
@@ -181,7 +181,7 @@ export class Sandbox {
     this.state.baseSha = this.me.git('rev-parse', 'HEAD');
   }
 
-  /** 셋업 커밋의 날짜를 고정해서 매번 같은 히스토리(같은 해시)가 나오게 한다 */
+  /** Fixed commit dates, so every setup produces the same history (and hashes). */
   tick(): Record<string, string> {
     this.clock += 23 * 60;
     const date = `${this.clock} +0900`;
@@ -205,7 +205,7 @@ export class Sandbox {
     return r.out.trim();
   }
 
-  // ---- 목표 검사용 헬퍼 ----
+  // ---- Helpers for goal checks ----
 
   rev(cwd: string, ref: string): string | null {
     const r = this.git(cwd, ['rev-parse', '--verify', '-q', `${ref}^{commit}`]);
@@ -224,7 +224,7 @@ export class Sandbox {
     return this.git(cwd, ['merge-base', '--is-ancestor', ancestor, descendant]).code === 0;
   }
 
-  /** `ref:path` 의 파일 내용. 없으면 빈 문자열 */
+  /** File contents at `ref:path`, or an empty string. */
   show(cwd: string, spec: string): string {
     const r = this.git(cwd, ['show', spec]);
     return r.code === 0 ? r.out : '';
@@ -243,7 +243,7 @@ export class Sandbox {
     return r.code === 0 ? r.out.trim() : null;
   }
 
-  /** 진행 중인 merge/rebase 등의 상태 이름. 없으면 null */
+  /** Name of an in-progress operation (merge, rebase, ...), or null. */
   inProgress(): string | null {
     const gitDir = path.join(this.project, '.git');
     const has = (name: string) => fs.existsSync(path.join(gitDir, name));
