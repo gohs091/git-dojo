@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for reporting! If this is a **security** issue (for example, reaching the server from another
-        origin or machine), please don't file it here. See [SECURITY.md](../blob/master/SECURITY.md).
+        origin or machine), please don't file it here. See [SECURITY.md](https://github.com/gohs091/git-dojo/blob/master/SECURITY.md).
   - type: input
     id: scenario
     attributes:

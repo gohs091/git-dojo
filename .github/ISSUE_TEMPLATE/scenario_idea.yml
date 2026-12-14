@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Good scenarios are **one real accident** that happens on teams, can be fixed in 5–15 minutes, and teach
-        a concept, not just a command. See [CONTRIBUTING.md](../blob/master/CONTRIBUTING.md#writing-a-scenario)
+        a concept, not just a command. See [CONTRIBUTING.md](https://github.com/gohs091/git-dojo/blob/master/CONTRIBUTING.md#writing-a-scenario)
         for how scenarios work.
   - type: textarea
     id: story
