@@ -12,6 +12,8 @@ a rejected push, your first merge conflict, commits made on the wrong branch, wo
 `reset --hard`. Each scenario rebuilds the accident in a throwaway repository with a teammate and a remote.
 You fix it from a browser-based terminal while the commit graph updates live.
 
+![Resolving a merge conflict in Git Dojo: guide on the left, real git output and the conflict editor in the middle, goals and live local/remote commit graphs on the right](docs/images/merge-conflict.png)
+
 > **Status: early (v0.1).** The UI and scenario text are currently in **Korean**. English localization is the
 > top item on the [roadmap](ROADMAP.md). Contributions are very welcome.
 
@@ -31,6 +33,8 @@ You fix it from a browser-based terminal while the commit graph updates live.
   every time. No network access is needed.
 
 ## Scenarios
+
+<img src="docs/images/scenarios.png" alt="Scenario list with eight scenarios grouped by difficulty" width="720">
 
 | # | Scenario | Level | Topics |
 |---|----------|:-----:|--------|
