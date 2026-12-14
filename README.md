@@ -48,7 +48,7 @@ Most scenarios take about 100 lines of TypeScript.
 Requirements: **Node.js 24+** and **Git** on your `PATH`.
 
 ```bash
-git clone https://github.com/gohs091/github-action-course.git git-dojo
+git clone https://github.com/gohs091/git-dojo.git
 cd git-dojo
 npm install
 npm run dev        # http://localhost:5173
