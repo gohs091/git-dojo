@@ -1,0 +1,27 @@
+{
+  "name": "git-dojo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "실제 git으로 협업 사고 상황을 재현하고 터미널에서 직접 해결해 보는 훈련장",
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"node --watch server/index.ts\" \"vite\"",
+    "build": "vite build",
+    "start": "node server/index.ts",
+    "test": "node server/test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}
